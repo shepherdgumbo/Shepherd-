@@ -10,18 +10,25 @@ The hosted project has the initial `public.profiles`, `public.products`, and
 seller/listing review controls, order participant access, and order status
 transitions are configured in the hosted database.
 
-The current hosted database was initialized through the connected Supabase
-management tools. The full initial baseline has not yet been consolidated into
-a checked-in, replayable migration. Do not reset or recreate this project.
-Before using a fresh database, first reconstruct and review the complete
-baseline migration from the hosted schema.
+The hosted migration history currently reports these four applied versions:
 
-## Checked-in migration
+- `20261130172919_zimmarket_core_schema`
+- `20261130172953_zimmarket_rls_policy_hardening`
+- `20261130173014_zimmarket_auth_and_order_integrity`
+- `20261130173048_zimmarket_foreign_key_indexes`
 
-`migrations/20261130173200_order_integrity.sql` records the additional
-order-integrity constraint and trigger that are already applied to the hosted
-project. Do not reapply it to the same database without checking its migration
-state first.
+The complete SQL source for those four baseline migrations has not yet been
+consolidated into this repository. Do not reset or recreate this project and
+do not attempt to replay the baseline against the live project. Reconstruct,
+review, and check in the complete baseline before treating this repository as
+a reproducible fresh-project setup.
+
+The hosted database also has the order-integrity constraint and trigger
+recorded in `migrations/20261130173200_order_integrity.sql`. The Supabase
+migration-history listing did not show a matching `20261130173200` entry at
+the last check. The SQL is already present on the hosted database, so do not
+reapply it blindly; reconcile the migration history and checked-in SQL before
+running automated migration deployment.
 
 ## Client configuration
 
