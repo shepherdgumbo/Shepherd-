@@ -1,15 +1,27 @@
--- Applied to the hosted ZimMarket Supabase project on 2026-11-30.
 -- Keeps submitted order identity, contact, item and price fields immutable.
 -- Payment status remains unpaid because ZimMarket does not process payments.
-alter table public.orders
-  add constraint orders_payment_preference_allowed
-  check (payment_preference in (
-    'Cash on delivery',
-    'EcoCash',
-    'OneMoney',
-    'Bank transfer',
-    'Discuss with seller'
-  ));
+-- The constraint guard makes this safe to apply on an existing database where
+-- the schema change was deployed before its migration-history row was recorded.
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'orders_payment_preference_allowed'
+      and conrelid = 'public.orders'::regclass
+  ) then
+    alter table public.orders
+      add constraint orders_payment_preference_allowed
+      check (payment_preference in (
+        'Cash on delivery',
+        'EcoCash',
+        'OneMoney',
+        'Bank transfer',
+        'Discuss with seller'
+      ));
+  end if;
+end;
+$$;
 
 create or replace function private.enforce_order_immutability()
 returns trigger
